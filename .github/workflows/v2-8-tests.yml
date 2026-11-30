@@ -1,0 +1,25 @@
+name: Creator Hub v2.8 release report tests
+on:
+  pull_request:
+    paths:
+      - 'v2-3-dashboard.html'
+      - 'v2-8-release-report.js'
+      - 'test/v2-8-release-report.test.js'
+      - '.github/workflows/v2-8-tests.yml'
+  push:
+    branches:
+      - 'enhancement/gumroad-creator-hub-v2-8'
+    paths:
+      - 'v2-3-dashboard.html'
+      - 'v2-8-release-report.js'
+      - 'test/v2-8-release-report.test.js'
+      - '.github/workflows/v2-8-tests.yml'
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node --test test/v2-8-release-report.test.js
