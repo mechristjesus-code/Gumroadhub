@@ -1,0 +1,28 @@
+name: Creator Hub v3.4 dashboard safety tests
+on:
+  pull_request:
+    paths:
+      - 'dashboard/creator_dashboard.html'
+      - 'test/test_creator_dashboard.py'
+      - '.github/workflows/v3-4-tests.yml'
+  push:
+    branches:
+      - 'enhancement/gumroad-creator-hub-v3-4'
+    paths:
+      - 'dashboard/creator_dashboard.html'
+      - 'test/test_creator_dashboard.py'
+      - '.github/workflows/v3-4-tests.yml'
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python test/test_creator_dashboard.py
+      - run: python test/test_publishing_approval.py
+      - run: python test/test_sales_intelligence.py
+      - run: python test/test_ebook_quality_inspector.py
+      - run: python test/test_ebook_catalog_intelligence.py
+      - run: python test/test_local_ai_bridge.py
