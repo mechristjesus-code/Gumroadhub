@@ -154,7 +154,8 @@ def inspect_file(value):
     errors = sum(x["severity"] == "error" for x in result["issues"])
     warnings = sum(x["severity"] == "warning" for x in result["issues"])
     result["score"] = max(0, 100 - errors * 25 - warnings * 8)
-    result["status"] = "REVIEW_REQUIRED" if errors or warnings else "STRUCTURE_CHECKED"
+    infos = sum(x["severity"] == "info" for x in result["issues"])
+    result["status"] = "REVIEW_REQUIRED" if errors or warnings else ("LIMITED_CHECK" if infos else "STRUCTURE_CHECKED")
     return result
 
 def write_report(report, destination):
