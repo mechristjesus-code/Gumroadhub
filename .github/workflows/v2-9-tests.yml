@@ -1,0 +1,23 @@
+name: Creator Hub v2.9 catalog intelligence tests
+on:
+  pull_request:
+    paths:
+      - 'scripts/ebook_catalog_intelligence.py'
+      - 'test/test_ebook_catalog_intelligence.py'
+      - '.github/workflows/v2-9-tests.yml'
+  push:
+    branches:
+      - 'enhancement/gumroad-creator-hub-v2-9'
+    paths:
+      - 'scripts/ebook_catalog_intelligence.py'
+      - 'test/test_ebook_catalog_intelligence.py'
+      - '.github/workflows/v2-9-tests.yml'
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python test/test_ebook_catalog_intelligence.py
