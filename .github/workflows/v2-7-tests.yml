@@ -1,0 +1,25 @@
+name: Creator Hub v2.7 release readiness tests
+on:
+  pull_request:
+    paths:
+      - 'v2-3-dashboard.html'
+      - 'v2-7-release-readiness.js'
+      - 'test/v2-7-release-readiness.test.js'
+      - '.github/workflows/v2-7-tests.yml'
+  push:
+    branches:
+      - 'enhancement/gumroad-creator-hub-v2-7'
+    paths:
+      - 'v2-3-dashboard.html'
+      - 'v2-7-release-readiness.js'
+      - 'test/v2-7-release-readiness.test.js'
+      - '.github/workflows/v2-7-tests.yml'
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node --test test/v2-7-release-readiness.test.js
