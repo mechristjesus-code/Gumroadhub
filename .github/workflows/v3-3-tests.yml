@@ -1,0 +1,27 @@
+name: Creator Hub v3.3 publishing approval tests
+on:
+  pull_request:
+    paths:
+      - 'scripts/publishing_approval.py'
+      - 'test/test_publishing_approval.py'
+      - '.github/workflows/v3-3-tests.yml'
+  push:
+    branches:
+      - 'enhancement/gumroad-creator-hub-v3-3'
+    paths:
+      - 'scripts/publishing_approval.py'
+      - 'test/test_publishing_approval.py'
+      - '.github/workflows/v3-3-tests.yml'
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python test/test_publishing_approval.py
+      - run: python test/test_sales_intelligence.py
+      - run: python test/test_ebook_quality_inspector.py
+      - run: python test/test_ebook_catalog_intelligence.py
+      - run: python test/test_local_ai_bridge.py
