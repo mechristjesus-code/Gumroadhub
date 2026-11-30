@@ -1,0 +1,23 @@
+name: Creator Hub v3.0 local AI bridge tests
+on:
+  pull_request:
+    paths:
+      - 'scripts/local_ai_bridge.py'
+      - 'test/test_local_ai_bridge.py'
+      - '.github/workflows/v3-0-tests.yml'
+  push:
+    branches:
+      - 'enhancement/gumroad-creator-hub-v3-0'
+    paths:
+      - 'scripts/local_ai_bridge.py'
+      - 'test/test_local_ai_bridge.py'
+      - '.github/workflows/v3-0-tests.yml'
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python test/test_local_ai_bridge.py
