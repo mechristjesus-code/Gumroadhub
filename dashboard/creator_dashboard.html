@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Creator Hub — Local Creator Dashboard</title>
+<style>
+:root{font-family:system-ui,-apple-system,sans-serif;color-scheme:dark light}*{box-sizing:border-box}
+body{margin:0;background:#10151d;color:#edf2f7}main{max-width:1100px;margin:auto;padding:24px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+h1{font-size:clamp(1.5rem,4vw,2.2rem);margin:.2rem 0}.muted{color:#aab6c5}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:20px 0}
+.card{background:#1a2431;border:1px solid #344253;border-radius:14px;padding:16px;min-width:0}
+.card h2{font-size:1rem;margin:0 0 12px}.metric{font-size:1.7rem;font-weight:700}
+input[type=file]{display:block;width:100%;margin-top:10px;font:inherit}
+button{font:inherit;padding:9px 13px;border-radius:8px;border:1px solid #61738a;background:#26384d;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #80bfff;outline-offset:2px}
+.status{padding:8px 10px;border-radius:8px;background:#26384d;display:inline-block;font-size:.9rem}
+.good{color:#8ee0b1}.warn{color:#ffd18b}.bad{color:#ff9c9c}
+table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;padding:8px;border-bottom:1px solid #3a4654;overflow-wrap:anywhere}
+section{margin-top:18px}.scroll{overflow-x:auto}.foot{margin-top:26px;font-size:.85rem}
+#message{min-height:1.4em}.hidden{display:none}
+@media(prefers-color-scheme:light){body{background:#f4f7fa;color:#17212d}.card{background:#fff;border-color:#d5dde6}.muted{color:#566577}.status{background:#e8eef5}button{background:#edf3fa;color:#17212d;border-color:#aab8c8}td,th{border-color:#dbe2ea}}
+</style>
+</head>
+<body>
+<main>
+<header><div><p class="muted">GUMROAD CREATOR HUB · V3.4</p><h1>Local Creator Dashboard</h1><p class="muted">Bring your reports together. Files stay in this browser session.</p></div><button id="clear" type="button">Clear dashboard data</button></header>
+<div class="grid">
+<article class="card"><h2>Ebook quality report</h2><p class="muted">Load JSON from scripts/ebook_quality_inspector.py</p><input id="qualityFile" type="file" accept=".json,application/json"><p id="qualityState" class="status">Not loaded</p><div id="qualityMetrics" class="muted">No report selected.</div></article>
+<article class="card"><h2>Sales export</h2><p class="muted">Load CSV from scripts/sales_intelligence.py export</p><input id="salesFile" type="file" accept=".csv,text/csv"><p id="salesState" class="status">Not loaded</p><div id="salesMetrics" class="muted">No export selected.</div></article>
+<article class="card"><h2>Approval history</h2><p class="muted">Load data/release_approvals.jsonl from v3.3</p><input id="approvalFile" type="file" accept=".jsonl,.ndjson,text/plain"><p id="approvalState" class="status">Not loaded</p><div id="approvalMetrics" class="muted">No history selected.</div></article>
+</div>
+<section class="card"><h2>Quality report details</h2><div id="qualityDetails" class="muted">Load a quality report to see its file checks.</div></section>
+<section class="card"><h2>Sales by currency</h2><div id="salesDetails" class="muted">Load a sales CSV export to see totals.</div></section>
+<section class="card"><h2>Recent local approval records</h2><div id="approvalDetails" class="muted">Load an approval JSONL file to see recorded approvals.</div></section>
+<p id="message" role="status" aria-live="polite" class="muted"></p>
+<p class="foot muted">Privacy boundary: no network requests, APIs, cookies, local storage, analytics, uploads, or publishing. Selected file contents are held in page memory only and cleared when you clear this dashboard or close the page. Sales totals are grouped by currency; different currencies are never combined. Approval entries are local records, not legal clearance or platform authorization.</p>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+let qualityData=null, salesData=null, approvalData=null;
+function setState(id,text,kind=''){const el=$(id);el.textContent=text;el.className='status '+kind}
+function money(minor,currency){const n=Number(minor);return Number.isFinite(n)?(currency+' '+(n/100).toFixed(2)):'—'}
+function cell(tag,text){const e=document.createElement(tag);e.textContent=String(text??'');return e}
+function makeTable(headers,rows){const table=document.createElement('table'),thead=document.createElement('thead'),tr=document.createElement('tr');headers.forEach(h=>tr.append(cell('th',h)));thead.append(tr);table.append(thead);const body=document.createElement('tbody');rows.forEach(row=>{const r=document.createElement('tr');row.forEach(v=>r.append(cell('td',v)));body.append(r)});table.append(body);return table}
+function renderQuality(){
+ if(!qualityData)return;
+ if(qualityData.mode!=='READ_ONLY_STRUCTURAL_INSPECTION'||!Array.isArray(qualityData.results))throw Error('Unrecognized quality report format.');
+ const results=qualityData.results,errors=results.reduce((n,r)=>n+(r.issues||[]).filter(i=>i.severity==='error').length,0),warnings=results.reduce((n,r)=>n+(r.issues||[]).filter(i=>i.severity==='warning').length,0);
+ setState('qualityState',errors?'Errors found':warnings?'Warnings need review':'Report loaded',errors?'bad':warnings?'warn':'good');
+ $('qualityMetrics').textContent=results.length+' file(s) · '+errors+' error(s) · '+warnings+' warning(s)';
+ $('qualityDetails').replaceChildren(makeTable(['File','Format','Status','Score','Issues'],results.map(r=>[r.path,r.format,r.status,r.score,(r.issues||[]).length])));
+}
+function parseCSV(source){
+ const rows=[];let row=[],field='',quoted=false;
+ for(let i=0;i<source.length;i++){const c=source[i];if(quoted){if(c==='"'&&source[i+1]==='"'){field+='"';i++}else if(c==='"')quoted=false;else field+=c}
+ else if(c==='"'&&field.length===0)quoted=true;else if(c===','){row.push(field);field=''}else if(c==='\n'){row.push(field);rows.push(row);row=[];field=''}else if(c!=='\r')field+=c}
+ if(quoted)throw Error('CSV has an unclosed quoted field.');if(field.length||row.length){row.push(field);rows.push(row)}return rows;
+}
+function renderSales(){
+ if(!salesData)return;
+ const rows=parseCSV(salesData);if(!rows.length)throw Error('CSV is empty.');
+ const headers=rows.shift(),idx=Object.fromEntries(headers.map((h,i)=>[h,i]));
+ for(const key of ['currency','gross_minor','net_minor','quantity'])if(idx[key]===undefined)throw Error('CSV is missing required column: '+key);
+ const groups={};rows.filter(r=>r.length).forEach(r=>{const c=(r[idx.currency]||'').toUpperCase();if(!/^[A-Z]{3}$/.test(c))throw Error('CSV contains an invalid currency code.');const gross=Number(r[idx.gross_minor]),net=Number(r[idx.net_minor]),qty=Number(r[idx.quantity]);if(!Number.isSafeInteger(gross)||!Number.isSafeInteger(net)||!Number.isSafeInteger(qty)||gross<0||net<0||qty<1)throw Error('CSV contains invalid numeric values.');groups[c]??={transactions:0,units:0,gross:0,net:0};const g=groups[c];g.transactions++;g.units+=qty;g.gross+=gross;g.net+=net});
+ const entries=Object.entries(groups);setState('salesState',rows.length+' sale row(s) loaded','good');$('salesMetrics').textContent=entries.length+' currency group(s) · '+rows.length+' transaction(s)';
+ $('salesDetails').replaceChildren(makeTable(['Currency','Transactions','Units','Gross','Net'],entries.map(([c,g])=>[c,g.transactions,g.units,money(g.gross,c),money(g.net,c)])));
+}
+function renderApprovals(){
+ if(!approvalData)return;
+ const records=approvalData.split(/\r?\n/).filter(x=>x.trim()).map(line=>JSON.parse(line));
+ records.forEach(r=>{if(r.event!=='OWNER_APPROVED_FOR_RELEASE_LOCAL_ONLY'||!r.product||!r.approved_at_utc)throw Error('Approval file contains an unrecognized record.')});
+ approvalData=records;setState('approvalState',records.length+' approval record(s) loaded','good');
+ $('approvalMetrics').textContent=records.length+' local approval event(s)';
+ $('approvalDetails').replaceChildren(makeTable(['Product','Approved (UTC)','Quality files','Warnings acknowledged','Limited check accepted'],records.slice(-10).reverse().map(r=>[r.product,r.approved_at_utc,r.quality_files,r.quality_warnings_acknowledged?'Yes':'No',r.limited_checks_accepted?'Yes':'No'])));
+}
+async function readFile(inputId,handler,stateId){const file=$(inputId).files[0];if(!file)return;try{const text=await file.text();handler(text);$('message').textContent='Loaded '+file.name+' locally.'}catch(e){setState(stateId,'Could not load file','bad');$('message').textContent=e.message||'Invalid file.'}}
+$('qualityFile').addEventListener('change',()=>readFile('qualityFile',s=>{qualityData=JSON.parse(s);renderQuality()},'qualityState'));
+$('salesFile').addEventListener('change',()=>readFile('salesFile',s=>{salesData=s;renderSales()},'salesState'));
+$('approvalFile').addEventListener('change',()=>readFile('approvalFile',s=>{approvalData=s;renderApprovals()},'approvalState'));
+$('clear').addEventListener('click',()=>{qualityData=salesData=approvalData=null;['qualityFile','salesFile','approvalFile'].forEach(id=>$(id).value='');['qualityMetrics','salesMetrics','approvalMetrics'].forEach((id,i)=>$(id).textContent=['No report selected.','No export selected.','No history selected.'][i]);['qualityDetails','salesDetails','approvalDetails'].forEach((id,i)=>$(id).textContent=['Load a quality report to see its file checks.','Load a sales CSV export to see totals.','Load an approval JSONL file to see recorded approvals.'][i]);['qualityState','salesState','approvalState'].forEach(id=>setState(id,'Not loaded'));$('message').textContent='Dashboard data cleared from page memory.'});
+</script>
+</body></html>
