@@ -1,0 +1,26 @@
+name: Creator Hub v3.2 sales intelligence tests
+on:
+  pull_request:
+    paths:
+      - 'scripts/sales_intelligence.py'
+      - 'test/test_sales_intelligence.py'
+      - '.github/workflows/v3-2-tests.yml'
+  push:
+    branches:
+      - 'enhancement/gumroad-creator-hub-v3-2'
+    paths:
+      - 'scripts/sales_intelligence.py'
+      - 'test/test_sales_intelligence.py'
+      - '.github/workflows/v3-2-tests.yml'
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python test/test_sales_intelligence.py
+      - run: python test/test_ebook_quality_inspector.py
+      - run: python test/test_ebook_catalog_intelligence.py
+      - run: python test/test_local_ai_bridge.py
