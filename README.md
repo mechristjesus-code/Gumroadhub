@@ -19,3 +19,17 @@ This application provides a comprehensive suite of tools for managing a digital 
 2. Run `flutter pub get`.
 3. Ensure Android NDK is configured for FFI/native modules.
 4. Run `flutter run`.
+
+
+## Creator Hub v2 (additive preview)
+
+An isolated, mobile-friendly local-first dashboard is available at [`v2-dashboard.html`](v2-dashboard.html). It provides product catalog entry, manually recorded sales, revenue goals, and validated JSON backups. It explicitly does not claim live Gumroad synchronization or verified transaction data.
+
+### Launch locally
+
+Start the existing server (`node server.js --port 3000`) and open `http://localhost:3000/v2-dashboard.html`. This preview uses browser localStorage and is separate from legacy application data. Back up regularly.
+
+### Tests
+
+Run `node --test test/v2-dashboard.test.js` (Node.js 18+ recommended).
+See [`V2_UPGRADE_NOTES.md`](V2_UPGRADE_NOTES.md) for scope, audit findings and limitations.
