@@ -1,0 +1,23 @@
+name: Creator Hub v2.4 encrypted backup tests
+on:
+  pull_request:
+    paths:
+      - 'v2-4-secure-backup.js'
+      - 'test/v2-4.test.js'
+      - '.github/workflows/v2-4-tests.yml'
+  push:
+    branches:
+      - 'enhancement/gumroad-creator-hub-v2-4'
+    paths:
+      - 'v2-4-secure-backup.js'
+      - 'test/v2-4.test.js'
+      - '.github/workflows/v2-4-tests.yml'
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node --test test/v2-4.test.js
